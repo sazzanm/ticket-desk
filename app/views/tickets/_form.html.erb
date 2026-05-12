@@ -1,0 +1,54 @@
+<%= form_with(model: ticket, class: "needs-validation") do |form| %>
+  <% if ticket.errors.any? %>
+    <div class="flash-alert mb-3">
+      <h6><i class="bi bi-exclamation-triangle me-1"></i><%= pluralize(ticket.errors.count, "error") %> found:</h6>
+      <ul class="mb-0 ps-3">
+        <% ticket.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="mb-3">
+    <%= form.label :title, class: "form-label" %>
+    <%= form.text_field :title, class: "form-control", placeholder: "Brief summary of the issue..." %>
+  </div>
+
+  <div class="mb-3">
+    <%= form.label :description, class: "form-label" %>
+    <%= form.text_area :description, class: "form-control", rows: 5, placeholder: "Describe the issue in detail..." %>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= form.label :priority, class: "form-label" %>
+      <%= form.select :priority, [["Low", "low"], ["Medium", "medium"], ["High", "high"], ["Critical", "critical"]], {}, class: "form-select" %>
+    </div>
+    <div class="col-md-6">
+      <%= form.label :category, class: "form-label" %>
+      <%= form.select :category, ["General", "Bug", "Feature Request", "Infrastructure", "Security", "Performance", "UI/UX", "Documentation"], {}, class: "form-select" %>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-6">
+      <%= form.label :reporter_email, "Reporter Email", class: "form-label" %>
+      <%= form.email_field :reporter_email, class: "form-control", placeholder: "your@email.com" %>
+    </div>
+    <div class="col-md-6">
+      <%= form.label :assigned_to, "Assign To", class: "form-label" %>
+      <%= form.text_field :assigned_to, class: "form-control", placeholder: "Team member name (optional)" %>
+    </div>
+  </div>
+
+  <div class="mb-4">
+    <%= form.label :due_date, "Due Date (optional)", class: "form-label" %>
+    <%= form.datetime_local_field :due_date, class: "form-control" %>
+  </div>
+
+  <div class="d-flex gap-2">
+    <%= form.submit class: "btn btn-td-primary" %>
+    <%= link_to "Cancel", tickets_path, class: "btn btn-td-outline", style: "text-decoration: none;" %>
+  </div>
+<% end %>

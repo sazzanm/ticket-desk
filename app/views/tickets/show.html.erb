@@ -1,0 +1,110 @@
+<div class="row g-4">
+  <!-- Left Column: Ticket Details -->
+  <div class="col-lg-8">
+    <div class="td-card mb-4">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <div>
+          <span class="ticket-id me-2">#<%= @ticket.id %></span>
+          <span class="badge badge-<%= @ticket.status %> me-1"><%= @ticket.status.humanize %></span>
+          <span class="badge badge-<%= @ticket.priority %>"><%= @ticket.priority.upcase %></span>
+        </div>
+        <div class="d-flex gap-2">
+          <%= link_to edit_ticket_path(@ticket), class: "btn-td-outline", style: "text-decoration: none;" do %>
+            <i class="bi bi-pencil"></i> Edit
+          <% end %>
+          <%= link_to @ticket, data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "btn-td-outline", style: "text-decoration: none; border-color: var(--td-danger); color: var(--td-danger);" do %>
+            <i class="bi bi-trash"></i> Delete
+          <% end %>
+        </div>
+      </div>
+
+      <h3 class="mb-3"><%= @ticket.title %></h3>
+
+      <div class="mb-3" style="background: var(--td-bg); border-radius: 8px; padding: 1rem; border: 1px solid var(--td-border);">
+        <p class="mb-0" style="white-space: pre-wrap; line-height: 1.6;"><%= @ticket.description %></p>
+      </div>
+
+      <div class="row g-3" style="font-size: 0.85rem; color: var(--td-text-muted);">
+        <div class="col-md-4">
+          <i class="bi bi-tag me-1"></i> <strong>Category:</strong> <%= @ticket.category %>
+        </div>
+        <div class="col-md-4">
+          <i class="bi bi-person me-1"></i> <strong>Assigned:</strong> <%= @ticket.assigned_to.presence || "Unassigned" %>
+        </div>
+        <div class="col-md-4">
+          <i class="bi bi-envelope me-1"></i> <strong>Reporter:</strong> <%= @ticket.reporter_email %>
+        </div>
+        <div class="col-md-4">
+          <i class="bi bi-calendar me-1"></i> <strong>Created:</strong> <%= @ticket.created_at.strftime("%b %d, %Y %H:%M") %>
+        </div>
+        <div class="col-md-4">
+          <i class="bi bi-arrow-clockwise me-1"></i> <strong>Updated:</strong> <%= @ticket.updated_at.strftime("%b %d, %Y %H:%M") %>
+        </div>
+        <% if @ticket.due_date %>
+          <div class="col-md-4">
+            <i class="bi bi-alarm me-1"></i> <strong>Due:</strong> <%= @ticket.due_date.strftime("%b %d, %Y") %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="td-card">
+      <h5 class="mb-3"><i class="bi bi-chat-dots me-2"></i>Comments (<%= @comments.count %>)</h5>
+
+      <!-- Add Comment Form -->
+      <%= form_with(model: [@ticket, @comment], url: ticket_comments_path(@ticket), class: "mb-4") do |f| %>
+        <div class="mb-2">
+          <%= f.text_field :author, class: "form-control mb-2", placeholder: "Your name...", required: true %>
+          <%= f.text_area :body, class: "form-control", placeholder: "Write a comment...", rows: 3, required: true %>
+        </div>
+        <div class="text-end mt-2">
+          <%= f.submit "Add Comment", class: "btn btn-td-primary" %>
+        </div>
+      <% end %>
+
+      <!-- Comments List -->
+      <% @comments.each do |comment| %>
+        <div class="comment-card">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <strong style="color: var(--td-primary);"><i class="bi bi-person-circle me-1"></i><%= comment.author %></strong>
+            <div class="d-flex align-items-center gap-2">
+              <small style="color: var(--td-text-muted);"><%= comment.created_at.strftime("%b %d, %Y %H:%M") %></small>
+              <%= link_to ticket_comment_path(@ticket, comment), data: { turbo_method: :delete, turbo_confirm: "Delete this comment?" }, style: "color: var(--td-text-muted); font-size: 0.8rem;" do %>
+                <i class="bi bi-trash"></i>
+              <% end %>
+            </div>
+          </div>
+          <p class="mb-0" style="font-size: 0.9rem; line-height: 1.5;"><%= comment.body %></p>
+        </div>
+      <% end %>
+
+      <% if @comments.empty? %>
+        <div class="text-center py-3" style="color: var(--td-text-muted);">
+          <i class="bi bi-chat" style="font-size: 1.5rem;"></i>
+          <p class="mt-1 mb-0" style="font-size: 0.85rem;">No comments yet. Be the first to comment!</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Right Column: Status Actions -->
+  <div class="col-lg-4">
+    <div class="td-card mb-3">
+      <h6 class="mb-3"><i class="bi bi-gear me-2"></i>Change Status</h6>
+      <div class="d-grid gap-2">
+        <% %w[open in_progress resolved closed].each do |s| %>
+          <% next if s == @ticket.status %>
+          <%= link_to change_status_ticket_path(@ticket, status: s), data: { turbo_method: :patch }, class: "btn btn-sm btn-td-outline", style: "text-decoration: none;" do %>
+            <span class="badge badge-<%= s %> me-1" style="width: 10px; height: 10px; padding: 0; border-radius: 50; display: inline-block;">&nbsp;</span>
+            Move to <%= s.humanize %>
+          <% end %>
+        <% end %>
+      </div>
+    </div>
+
+    <%= link_to tickets_path, class: "btn btn-td-outline w-100", style: "text-decoration: none;" do %>
+      <i class="bi bi-arrow-left me-1"></i> Back to Tickets
+    <% end %>
+  </div>
+</div>

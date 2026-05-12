@@ -1,0 +1,100 @@
+<div class="page-header">
+  <h1><i class="bi bi-grid-1x2 me-2"></i>Dashboard</h1>
+  <p>Overview of your help desk activity</p>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--td-primary);"><%= @total_tickets %></div>
+      <div class="stat-label">Total Tickets</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--td-info);"><%= @open_tickets %></div>
+      <div class="stat-label">Open</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--td-warning);"><%= @in_progress_tickets %></div>
+      <div class="stat-label">In Progress</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-number" style="color: var(--td-success);"><%= @resolved_tickets %></div>
+      <div class="stat-label">Resolved</div>
+    </div>
+  </div>
+</div>
+
+<!-- Alert Banner for Critical -->
+<% if @critical_count > 0 %>
+  <div class="flash-alert mb-4">
+    <i class="bi bi-exclamation-octagon me-2"></i>
+    <strong><%= @critical_count %> critical</strong> and <strong><%= @high_count %> high</strong> priority tickets need attention!
+    <%= link_to "View Critical →", tickets_path(priority: 'critical'), style: "color: var(--td-danger); font-weight: 600; margin-left: 0.5rem;" %>
+  </div>
+<% end %>
+
+<div class="row g-4">
+  <!-- Recent Tickets -->
+  <div class="col-lg-8">
+    <div class="td-card">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Recent Tickets</h5>
+        <%= link_to "View All →", tickets_path, class: "btn-td-outline", style: "text-decoration: none;" %>
+      </div>
+
+      <% if @recent_tickets.any? %>
+        <% @recent_tickets.each do |ticket| %>
+          <div class="d-flex align-items-center justify-content-between py-2" style="border-bottom: 1px solid var(--td-border);">
+            <div class="d-flex align-items-center gap-3">
+              <span class="ticket-id">#<%= ticket.id %></span>
+              <%= link_to ticket.title, ticket, style: "color: var(--td-text); text-decoration: none; font-weight: 500;" %>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+              <span class="badge badge-<%= ticket.priority %>" style="font-size: 0.7rem;"><%= ticket.priority.upcase %></span>
+              <span class="badge badge-<%= ticket.status %>" style="font-size: 0.7rem;"><%= ticket.status.humanize %></span>
+              <small style="color: var(--td-text-muted);"><%= ticket.time_since_created %></small>
+            </div>
+          </div>
+        <% end %>
+      <% else %>
+        <div class="text-center py-4" style="color: var(--td-text-muted);">
+          <i class="bi bi-inbox" style="font-size: 2rem;"></i>
+          <p class="mt-2">No tickets yet. <%= link_to "Create one!", new_ticket_path, style: "color: var(--td-primary);" %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Priority Breakdown -->
+  <div class="col-lg-4">
+    <div class="td-card mb-3">
+      <h6 class="mb-3"><i class="bi bi-bar-chart me-2"></i>By Priority</h6>
+      <% %w[critical high medium low].each do |p| %>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span class="badge badge-<%= p %>" style="width: 80px;"><%= p.upcase %></span>
+          <span style="color: var(--td-text-muted);"><%= @priority_stats[p] || 0 %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="td-card">
+      <h6 class="mb-3"><i class="bi bi-tag me-2"></i>By Category</h6>
+      <% @category_stats.each do |cat, count| %>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <span style="font-size: 0.85rem;"><%= cat %></span>
+          <span class="badge" style="background: var(--td-surface-hover);"><%= count %></span>
+        </div>
+      <% end %>
+      <% if @category_stats.empty? %>
+        <small style="color: var(--td-text-muted);">No data yet</small>
+      <% end %>
+    </div>
+  </div>
+</div>
